@@ -121,3 +121,9 @@ def test_discovery_cover_excludes_members_only_pages(client, tmp_path, settings)
     response = client.get(reverse("discover"))
     assert b"Gated Cover" in response.content
     assert media.original.url.encode() not in response.content
+
+
+def test_home_redirects_to_discover(client):
+    response = client.get("/")
+    assert response.status_code == 302
+    assert response.url == reverse("discover")
