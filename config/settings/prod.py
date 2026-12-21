@@ -40,6 +40,12 @@ SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_REDIRECT_EXEMPT = [r"^healthz$"]
+
+MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")  # noqa: F405
+STORAGES["staticfiles"] = {  # noqa: F405
+    "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+}
 
 CACHES = {
     "default": {
@@ -57,6 +63,23 @@ DEV_EMAIL_BACKENDS = {
 if MAILERS["default"]["BACKEND"] in DEV_EMAIL_BACKENDS:  # noqa: F405
     raise ImproperlyConfigured(
         "DJANGO_EMAIL_BACKEND must be a production email backend"
+    )
+
+REQUIRED_MEDIA_STORAGE_SETTINGS = (
+    "MEDIA_STORAGE_BUCKET",
+    "MEDIA_STORAGE_ENDPOINT_URL",
+    "MEDIA_STORAGE_ACCESS_KEY",
+    "MEDIA_STORAGE_SECRET_KEY",
+)
+missing_media_settings = [
+    name
+    for name in REQUIRED_MEDIA_STORAGE_SETTINGS
+    if not env(name, default="")  # noqa: F405
+]
+if missing_media_settings:
+    raise ImproperlyConfigured(
+        "Remote media storage is required in production; set "
+        + ", ".join(missing_media_settings)
     )
 
 if env("AWS_STORAGE_BUCKET_NAME", default=""):  # noqa: F405

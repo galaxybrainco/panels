@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 from accounts import views as account_views
 from config.health import healthz
@@ -13,6 +14,11 @@ urlpatterns = [
     ),
     path("accounts/", include("allauth.urls")),
     path("healthz", healthz, name="healthz"),
+    path(
+        "",
+        RedirectView.as_view(pattern_name="discover", permanent=False),
+        name="home",
+    ),
     path("", include("federation.urls")),
     path("", include("actors.urls")),
     path("", include("feeds.urls")),

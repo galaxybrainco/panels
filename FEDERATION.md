@@ -17,7 +17,12 @@ This document (FEP-67ff) describes the ActivityPub capabilities of this server.
 - **WebSub publishing** — configured hub is pinged when comic feeds change, with hub discovery links on comic/reader pages.
 - **Page `Note` objects** — published pages serialize to ActivityStreams `Note`s with image attachments at `{INSTANCE_URL}/pages/{id}` (`application/activity+json`); `Create`/`Update`/`Delete` are emitted for federated pages and exposed in the comic actor's outbox.
 - **Comment `Note` objects** — replies on pages are stored as threaded `Comment`s and served at `{INSTANCE_URL}/comments/{id}` (`application/activity+json`); inbound `Create`/`Note` replies are accepted.
+- **Search-indexing consent (FEP-5feb)** — actors and pages expose `indexable`/`discoverable` flags.
+- **Quote consent (FEP-e232 + FEP-044f)** — quoted objects carry object links and QuoteAuthorization stamps with an approve/reject handshake.
+- **Reply controls (FEP-5624)** — pages expose a per-object `interactionPolicy` and enforce it on inbound replies.
+- **Threading context (FEP-7888)** — page and comment Notes carry `context` so peers can assemble fuller threads.
+- **Payment links (FEP-0ea0)** — comic actors expose support links as `rel=payment` attachments.
 
 ## Planned
 
-- Search-indexing consent (FEP-5feb), quote/reply policy FEPs, and WebSub.
+- No additional federation extensions are currently declared.
