@@ -2,7 +2,7 @@
 
 Two Fly apps in the `galaxy-brain` org: `panels-staging` and
 `panels-production`. Each app runs a web process, a Django Tasks (`db_worker`)
-process, and a Fly Postgres database.
+process, and a Managed Postgres cluster.
 
 ## Prerequisites
 
@@ -65,8 +65,9 @@ does not accept object-level cache headers.
 ## First-time bootstrap
 
 Run once per environment from the deploy worktree. The script creates the app
-and Postgres, attaches `DATABASE_URL`, and sets required secrets. It generates
-`DJANGO_SECRET_KEY` and `FIELD_ENCRYPTION_KEY` when not supplied.
+and Managed Postgres cluster, attaches `DATABASE_URL`, and sets required
+secrets. It generates `DJANGO_SECRET_KEY` and `FIELD_ENCRYPTION_KEY` when not
+supplied.
 
 ```bash
 FLY_ORG=galaxy-brain ./scripts/fly_bootstrap.sh staging
@@ -117,7 +118,7 @@ Staging can stay on `panels-staging.fly.dev`; it is a disposable test instance.
 ```bash
 flyctl status -a panels-production
 flyctl logs -a panels-production
-flyctl postgres backup list -a panels-production-db
+flyctl mpg backup list <cluster-id>
 flyctl ssh console -a panels-production     # run manage.py commands
 flyctl scale show -a panels-production
 ```

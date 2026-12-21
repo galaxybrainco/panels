@@ -58,7 +58,7 @@ def test_bootstrap_script_covers_both_environments():
     text = _read("scripts/fly_bootstrap.sh")
     assert "panels-staging" in text
     assert "panels-production" in text
-    assert "flyctl postgres attach" in text
+    assert "flyctl mpg attach" in text
     assert "flyctl secrets set" in text
     assert "FLY_ORG:-galaxy-brain" in text
     assert "POSTMARK_SERVER_TOKEN" in text

@@ -50,11 +50,25 @@ MEDIA_STORAGE_REGION="${MEDIA_STORAGE_REGION:-de}"
 echo "==> Creating app $app"
 flyctl apps create "$app" --org "$org" 2>/dev/null || true
 
-echo "==> Creating Postgres $db"
-flyctl postgres create --name "$db" --region "$region" --initial-cluster-size 1 2>/dev/null || true
+echo "==> Ensuring Managed Postgres $db"
+mpg_id=$(flyctl mpg list --org "$org" --json | python3 -c 'import json, sys; name = sys.argv[1]; print(next((c["id"] for c in json.load(sys.stdin) if c["name"] == name), ""))' "$db")
+if [ -z "$mpg_id" ]; then
+  flyctl mpg create \
+    --name "$db" \
+    --org "$org" \
+    --region "$region" \
+    --pg-major-version "${MPG_MAJOR_VERSION:-17}" \
+    --plan "${MPG_PLAN:-Basic}" \
+    --volume-size "${MPG_VOLUME_SIZE:-10}"
+  mpg_id=$(flyctl mpg list --org "$org" --json | python3 -c 'import json, sys; name = sys.argv[1]; print(next((c["id"] for c in json.load(sys.stdin) if c["name"] == name), ""))' "$db")
+fi
 
 echo "==> Attaching $db to $app (sets DATABASE_URL)"
-flyctl postgres attach "$db" --app "$app" 2>/dev/null || true
+if [ -z "$mpg_id" ]; then
+  echo "could not resolve Managed Postgres cluster $db" >&2
+  exit 1
+fi
+flyctl mpg attach "$mpg_id" --app "$app" 2>/dev/null || true
 
 secrets=(
   "DJANGO_SECRET_KEY=$DJANGO_SECRET_KEY"
@@ -88,5 +102,5 @@ flyctl secrets set --app "$app" "${secrets[@]}"
 echo "Next steps:"
 echo "  1. Configure the GitHub '$target' environment with FLY_API_TOKEN."
 echo "  2. Deploy: flyctl deploy --config fly.${target}.toml --remote-only"
-echo "  3. Set up Postgres backups: flyctl postgres backup list -a $db"
+echo "  3. Set up Postgres backups: flyctl mpg backup list $mpg_id"
 echo "  4. Confirm the Postmark sender is verified and Bunny pull-zone cache headers are set."
