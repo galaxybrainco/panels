@@ -99,17 +99,36 @@ Each deploy runs `migrate` and `createcachetable` as a Fly release command
 before switching traffic. `/healthz` checks the database and cache; failed
 checks return 503 and keep the app unhealthy.
 
-## Choose the production domain before federating
+## Production domain: panels.social
 
-`INSTANCE_URL` is baked into ActivityPub actor IDs, object IDs, and key
-documents. Moving from `panels-production.fly.dev` to a custom domain after real
-accounts or follows exist breaks federation identity. Choose the canonical
-production domain first, then set `INSTANCE_URL`, `DJANGO_ALLOWED_HOSTS`, and
-`DJANGO_CSRF_TRUSTED_ORIGINS` before the first production federation.
+`https://panels.social` is the canonical production domain. `www.panels.social`
+redirects to it. `INSTANCE_URL` is baked into ActivityPub actor IDs, object IDs,
+and key documents, so do not federate until the domain, TLS certificate, and
+email sender are all live.
+
+Add the Fly certificates and read the exact DNS records Fly requires:
 
 ```bash
-flyctl certs add panels.example.com -a panels-production
+flyctl certs add panels.social -a panels-production
+flyctl certs add www.panels.social -a panels-production
+flyctl certs show panels.social -a panels-production
+flyctl certs show www.panels.social -a panels-production
 ```
+
+The apex needs the A/AAAA records Fly returns; `www` normally uses a CNAME to
+`panels-production.fly.dev`. Do not guess the apex records.
+
+Production media should use `media.panels.social`:
+
+- Create the Bunny pull zone for the production storage zone.
+- Add `media.panels.social` as a pull-zone hostname.
+- CNAME `media.panels.social` to the Bunny hostname.
+- Set `MEDIA_STORAGE_CUSTOM_DOMAIN=media.panels.social` and
+  `MEDIA_CDN_BASE_URL=https://media.panels.social`.
+
+Production email should use a verified `@panels.social` sender. Verify the
+domain or sender in Postmark and add the DKIM and Return-Path DNS records before
+sending real mail.
 
 Staging can stay on `panels-staging.fly.dev`; it is a disposable test instance.
 
