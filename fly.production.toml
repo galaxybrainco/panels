@@ -8,9 +8,9 @@ primary_region = "iad"
 
 [env]
   DJANGO_SETTINGS_MODULE = "config.settings.prod"
-  INSTANCE_URL = "https://panels-production.fly.dev"
-  DJANGO_ALLOWED_HOSTS = "panels-production.fly.dev,localhost,127.0.0.1"
-  DJANGO_CSRF_TRUSTED_ORIGINS = "https://panels-production.fly.dev"
+  INSTANCE_URL = "https://panels.social"
+  DJANGO_ALLOWED_HOSTS = "panels.social,www.panels.social,panels-production.fly.dev,localhost,127.0.0.1"
+  DJANGO_CSRF_TRUSTED_ORIGINS = "https://panels.social,https://www.panels.social,https://panels-production.fly.dev"
   INSTANCE_NAME = "Panels"
   INSTANCE_OPEN_REGISTRATIONS = "False"
   PAGE_VIEW_ANALYTICS_ENABLED = "False"
@@ -33,7 +33,7 @@ primary_region = "iad"
     grace_period = "30s"
     method = "GET"
     path = "/healthz"
-    headers = { Host = "panels-production.fly.dev" }
+    headers = { Host = "panels.social" }
 
 [[vm]]
   size = "shared-cpu-1x"

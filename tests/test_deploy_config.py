@@ -21,9 +21,9 @@ def test_dockerignore_excludes_local_state():
 
 
 def test_fly_configs_define_apps_worker_and_health_checks():
-    for env, app in (
-        ("staging", "panels-staging"),
-        ("production", "panels-production"),
+    for env, app, host in (
+        ("staging", "panels-staging", "panels-staging.fly.dev"),
+        ("production", "panels-production", "panels.social"),
     ):
         text = _read(f"fly.{env}.toml")
         assert f'app = "{app}"' in text
@@ -32,9 +32,16 @@ def test_fly_configs_define_apps_worker_and_health_checks():
         assert "createcachetable" in text
         assert 'worker = "python manage.py db_worker"' in text
         assert 'path = "/healthz"' in text
-        assert f'headers = {{ Host = "{app}.fly.dev" }}' in text
-        assert f"https://{app}.fly.dev" in text
+        assert f'headers = {{ Host = "{host}" }}' in text
+        assert f"https://{host}" in text
         assert 'DJANGO_SETTINGS_MODULE = "config.settings.prod"' in text
+
+
+def test_production_config_uses_permanent_domain():
+    text = _read("fly.production.toml")
+    assert 'INSTANCE_URL = "https://panels.social"' in text
+    assert "www.panels.social" in text
+    assert "panels-production.fly.dev" in text
 
 
 def test_deploy_workflow_auto_stages_and_gates_production():
