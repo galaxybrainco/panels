@@ -23,7 +23,7 @@ case "$target" in
 esac
 
 region="${FLY_REGION:-iad}"
-org="${FLY_ORG:-personal}"
+org="${FLY_ORG:-galaxy-brain}"
 
 if ! command -v flyctl >/dev/null 2>&1; then
   echo "flyctl is required: https://fly.io/docs/flyctl/install/" >&2
@@ -32,8 +32,20 @@ fi
 
 DJANGO_SECRET_KEY="${DJANGO_SECRET_KEY:-$(python3 -c 'import secrets; print(secrets.token_urlsafe(64))')}"
 FIELD_ENCRYPTION_KEY="${FIELD_ENCRYPTION_KEY:-$(python3 -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')}"
-DJANGO_EMAIL_BACKEND="${DJANGO_EMAIL_BACKEND:?set DJANGO_EMAIL_BACKEND (production mail backend)}"
-DEFAULT_FROM_EMAIL="${DEFAULT_FROM_EMAIL:-noreply@${app}.fly.dev}"
+DJANGO_EMAIL_BACKEND="${DJANGO_EMAIL_BACKEND:-django.core.mail.backends.smtp.EmailBackend}"
+POSTMARK_SERVER_TOKEN="${POSTMARK_SERVER_TOKEN:?set POSTMARK_SERVER_TOKEN to the Postmark server token}"
+DEFAULT_FROM_EMAIL="${DEFAULT_FROM_EMAIL:?set DEFAULT_FROM_EMAIL to a verified Postmark sender}"
+EMAIL_HOST="${EMAIL_HOST:-smtp.postmarkapp.com}"
+EMAIL_PORT="${EMAIL_PORT:-587}"
+EMAIL_USE_TLS="${EMAIL_USE_TLS:-True}"
+EMAIL_HOST_USER="${EMAIL_HOST_USER:-$POSTMARK_SERVER_TOKEN}"
+EMAIL_HOST_PASSWORD="${EMAIL_HOST_PASSWORD:-$POSTMARK_SERVER_TOKEN}"
+
+MEDIA_STORAGE_BUCKET="${MEDIA_STORAGE_BUCKET:?set MEDIA_STORAGE_BUCKET (Bunny storage zone)}"
+MEDIA_STORAGE_ENDPOINT_URL="${MEDIA_STORAGE_ENDPOINT_URL:?set MEDIA_STORAGE_ENDPOINT_URL (Bunny S3 endpoint)}"
+MEDIA_STORAGE_ACCESS_KEY="${MEDIA_STORAGE_ACCESS_KEY:?set MEDIA_STORAGE_ACCESS_KEY}"
+MEDIA_STORAGE_SECRET_KEY="${MEDIA_STORAGE_SECRET_KEY:?set MEDIA_STORAGE_SECRET_KEY}"
+MEDIA_STORAGE_REGION="${MEDIA_STORAGE_REGION:-de}"
 
 echo "==> Creating app $app"
 flyctl apps create "$app" --org "$org" 2>/dev/null || true
@@ -49,10 +61,19 @@ secrets=(
   "FIELD_ENCRYPTION_KEY=$FIELD_ENCRYPTION_KEY"
   "DJANGO_EMAIL_BACKEND=$DJANGO_EMAIL_BACKEND"
   "DEFAULT_FROM_EMAIL=$DEFAULT_FROM_EMAIL"
+  "EMAIL_HOST=$EMAIL_HOST"
+  "EMAIL_PORT=$EMAIL_PORT"
+  "EMAIL_USE_TLS=$EMAIL_USE_TLS"
+  "EMAIL_HOST_USER=$EMAIL_HOST_USER"
+  "EMAIL_HOST_PASSWORD=$EMAIL_HOST_PASSWORD"
+  "MEDIA_STORAGE_BUCKET=$MEDIA_STORAGE_BUCKET"
+  "MEDIA_STORAGE_ENDPOINT_URL=$MEDIA_STORAGE_ENDPOINT_URL"
+  "MEDIA_STORAGE_ACCESS_KEY=$MEDIA_STORAGE_ACCESS_KEY"
+  "MEDIA_STORAGE_SECRET_KEY=$MEDIA_STORAGE_SECRET_KEY"
+  "MEDIA_STORAGE_REGION=$MEDIA_STORAGE_REGION"
 )
 for name in \
-  MEDIA_STORAGE_BUCKET MEDIA_STORAGE_ENDPOINT_URL MEDIA_STORAGE_ACCESS_KEY \
-  MEDIA_STORAGE_SECRET_KEY MEDIA_STORAGE_CUSTOM_DOMAIN MEDIA_CDN_BASE_URL \
+  MEDIA_STORAGE_CUSTOM_DOMAIN MEDIA_CDN_BASE_URL \
   BILLING_ENABLED BILLING_PRICE_MONTHLY BILLING_PRICE_ANNUAL \
   BILLING_STORAGE_ADDON_PRICE STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET \
   WEBSUB_HUB_URL INSTANCE_OPEN_REGISTRATIONS; do
@@ -68,4 +89,4 @@ echo "Next steps:"
 echo "  1. Configure the GitHub '$target' environment with FLY_API_TOKEN."
 echo "  2. Deploy: flyctl deploy --config fly.${target}.toml --remote-only"
 echo "  3. Set up Postgres backups: flyctl postgres backup list -a $db"
-echo "  4. Add Bunny storage/CDN secrets if not provided."
+echo "  4. Confirm the Postmark sender is verified and Bunny pull-zone cache headers are set."

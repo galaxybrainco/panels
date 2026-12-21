@@ -58,3 +58,13 @@ def test_bootstrap_script_covers_both_environments():
     assert "panels-production" in text
     assert "flyctl postgres attach" in text
     assert "flyctl secrets set" in text
+    assert "FLY_ORG:-galaxy-brain" in text
+    assert "POSTMARK_SERVER_TOKEN" in text
+    assert "smtp.postmarkapp.com" in text
+    assert "MEDIA_STORAGE_BUCKET" in text
+
+
+def test_deploy_workflow_pins_flyctl_action():
+    text = _read(".github/workflows/deploy.yml")
+    assert "superfly/flyctl-actions/setup-flyctl@master" not in text
+    assert "superfly/flyctl-actions/setup-flyctl@" in text

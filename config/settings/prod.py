@@ -65,6 +65,23 @@ if MAILERS["default"]["BACKEND"] in DEV_EMAIL_BACKENDS:  # noqa: F405
         "DJANGO_EMAIL_BACKEND must be a production email backend"
     )
 
+REQUIRED_MEDIA_STORAGE_SETTINGS = (
+    "MEDIA_STORAGE_BUCKET",
+    "MEDIA_STORAGE_ENDPOINT_URL",
+    "MEDIA_STORAGE_ACCESS_KEY",
+    "MEDIA_STORAGE_SECRET_KEY",
+)
+missing_media_settings = [
+    name
+    for name in REQUIRED_MEDIA_STORAGE_SETTINGS
+    if not env(name, default="")  # noqa: F405
+]
+if missing_media_settings:
+    raise ImproperlyConfigured(
+        "Remote media storage is required in production; set "
+        + ", ".join(missing_media_settings)
+    )
+
 if env("AWS_STORAGE_BUCKET_NAME", default=""):  # noqa: F405
     STORAGES["default"] = {  # noqa: F405
         "BACKEND": "storages.backends.s3.S3Storage",
