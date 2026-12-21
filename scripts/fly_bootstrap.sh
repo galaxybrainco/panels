@@ -64,7 +64,7 @@ if [ -z "$mpg_id" ]; then
   if [ -n "${MPG_VOLUME_SIZE:-}" ]; then
     mpg_args+=(--volume-size "$MPG_VOLUME_SIZE")
   fi
-  flyctl "${mpg_args[@]}"
+  flyctl "${mpg_args[@]}" >/dev/null
   mpg_id=$(flyctl mpg list --org "$org" --json | python3 -c 'import json, sys; name = sys.argv[1]; print(next((c["id"] for c in json.load(sys.stdin) if c["name"] == name), ""))' "$db")
 fi
 
