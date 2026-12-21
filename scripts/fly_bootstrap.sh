@@ -73,7 +73,7 @@ if [ -z "$mpg_id" ]; then
   echo "could not resolve Managed Postgres cluster $db" >&2
   exit 1
 fi
-flyctl mpg attach "$mpg_id" --app "$app" 2>/dev/null || true
+flyctl mpg attach "$mpg_id" --app "$app" --hide-connection-string 2>/dev/null || true
 
 secrets=(
   "DJANGO_SECRET_KEY=$DJANGO_SECRET_KEY"
