@@ -51,8 +51,13 @@ export MEDIA_STORAGE_ENDPOINT_URL=https://ny-s3.storage.bunnycdn.com
 export MEDIA_STORAGE_ACCESS_KEY=...
 export MEDIA_STORAGE_SECRET_KEY=...
 export MEDIA_STORAGE_REGION=ny
+export MEDIA_STORAGE_CUSTOM_DOMAIN=your-pull-zone.b-cdn.net
 export MEDIA_CDN_BASE_URL=https://your-pull-zone.b-cdn.net
 ```
+
+`MEDIA_STORAGE_CUSTOM_DOMAIN` is a hostname without a scheme; the storage
+backend adds `https://`. `MEDIA_CDN_BASE_URL` includes the scheme and is used for
+page and derivative URLs.
 
 Set immutable `Cache-Control` headers on the Bunny pull zone. The Bunny S3 API
 does not accept object-level cache headers.

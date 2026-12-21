@@ -28,9 +28,11 @@ def test_fly_configs_define_apps_worker_and_health_checks():
         text = _read(f"fly.{env}.toml")
         assert f'app = "{app}"' in text
         assert "release_command" in text
+        assert "sh -c 'python manage.py migrate" in text
         assert "createcachetable" in text
         assert 'worker = "python manage.py db_worker"' in text
         assert 'path = "/healthz"' in text
+        assert f'headers = {{ Host = "{app}.fly.dev" }}' in text
         assert f"https://{app}.fly.dev" in text
         assert 'DJANGO_SETTINGS_MODULE = "config.settings.prod"' in text
 

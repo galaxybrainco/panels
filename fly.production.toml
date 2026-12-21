@@ -4,7 +4,7 @@ primary_region = "iad"
 [build]
 
 [deploy]
-  release_command = "python manage.py migrate --noinput && python manage.py createcachetable"
+  release_command = "sh -c 'python manage.py migrate --noinput && python manage.py createcachetable'"
 
 [env]
   DJANGO_SETTINGS_MODULE = "config.settings.prod"
@@ -33,6 +33,7 @@ primary_region = "iad"
     grace_period = "30s"
     method = "GET"
     path = "/healthz"
+    headers = { Host = "panels-production.fly.dev" }
 
 [[vm]]
   size = "shared-cpu-1x"
