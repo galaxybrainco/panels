@@ -6,8 +6,8 @@ process, and a Managed Postgres cluster.
 
 ## Prerequisites
 
-- `flyctl` installed and authenticated. For the shared org, use the
-  `galaxy-brain` org token or `fly-org` wrapper.
+- `flyctl` v0.5.15 or newer (required for the Managed Postgres Developer plan).
+  For the shared org, use the `galaxy-brain` org token or `fly-org` wrapper.
 - A Postmark server token and a verified Postmark sender address.
 - A Bunny Storage zone and pull zone (staging and production should use
   separate zones).
