@@ -74,6 +74,16 @@ FLY_ORG=galaxy-brain ./scripts/fly_bootstrap.sh staging
 FLY_ORG=galaxy-brain ./scripts/fly_bootstrap.sh production
 ```
 
+### Database plan
+
+Bootstrap defaults to the Managed Postgres **Developer** plan (`Dev-256`,
+$4/month per cluster): two-node HA, 1GB storage growing to 5GB, up to 20 direct
+connections, daily backups kept for one day, and auto-pause when idle.
+
+Set `MPG_PLAN=Basic` when you need PgBouncer, 10-day or point-in-time restores,
+more memory, or more than 5GB of storage. Set `MPG_VOLUME_SIZE` only for plans
+that need an explicit volume size; Developer uses its included storage.
+
 The script requires `POSTMARK_SERVER_TOKEN`, `DEFAULT_FROM_EMAIL`, and the four
 required `MEDIA_STORAGE_*` values. Optionally export Stripe, Bunny CDN, WebSub,
 and registration settings first; the script forwards them when present.

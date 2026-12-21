@@ -53,13 +53,18 @@ flyctl apps create "$app" --org "$org" 2>/dev/null || true
 echo "==> Ensuring Managed Postgres $db"
 mpg_id=$(flyctl mpg list --org "$org" --json | python3 -c 'import json, sys; name = sys.argv[1]; print(next((c["id"] for c in json.load(sys.stdin) if c["name"] == name), ""))' "$db")
 if [ -z "$mpg_id" ]; then
-  flyctl mpg create \
-    --name "$db" \
-    --org "$org" \
-    --region "$region" \
-    --pg-major-version "${MPG_MAJOR_VERSION:-17}" \
-    --plan "${MPG_PLAN:-Basic}" \
-    --volume-size "${MPG_VOLUME_SIZE:-10}"
+  mpg_args=(
+    mpg create
+    --name "$db"
+    --org "$org"
+    --region "$region"
+    --pg-major-version "${MPG_MAJOR_VERSION:-17}"
+    --plan "${MPG_PLAN:-Dev-256}"
+  )
+  if [ -n "${MPG_VOLUME_SIZE:-}" ]; then
+    mpg_args+=(--volume-size "$MPG_VOLUME_SIZE")
+  fi
+  flyctl "${mpg_args[@]}"
   mpg_id=$(flyctl mpg list --org "$org" --json | python3 -c 'import json, sys; name = sys.argv[1]; print(next((c["id"] for c in json.load(sys.stdin) if c["name"] == name), ""))' "$db")
 fi
 
