@@ -32,6 +32,7 @@ FIELD_ENCRYPTION_KEY = env("FIELD_ENCRYPTION_KEY", default="")
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
     "allauth.account.auth_backends.AuthenticationBackend",
+    "social_core.backends.open_id_connect.OpenIdConnectAuth",
 ]
 
 LOGIN_REDIRECT_URL = "/"
@@ -45,6 +46,48 @@ ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_ADAPTER = "accounts.adapter.AccountAdapter"
 ACCOUNT_FORMS = {"signup": "accounts.forms.SignupForm"}
+
+# --- Staff OIDC login (social-app-django / Pocket ID) ---
+SOCIAL_AUTH_OIDC_OIDC_ENDPOINT = env(
+    "OIDC_ENDPOINT", default="https://auth.galaxybrain.co"
+)
+SOCIAL_AUTH_OIDC_KEY = env("OIDC_CLIENT_ID", default="")
+SOCIAL_AUTH_OIDC_SECRET = env("OIDC_CLIENT_SECRET", default="")
+SOCIAL_AUTH_OIDC_AUTHORIZATION_URL = env("OIDC_AUTHORIZATION_URL", default="")
+SOCIAL_AUTH_OIDC_ACCESS_TOKEN_URL = env("OIDC_TOKEN_URL", default="")
+SOCIAL_AUTH_OIDC_USERINFO_URL = env("OIDC_USERINFO_URL", default="")
+SOCIAL_AUTH_OIDC_JWKS_URI = env("OIDC_JWKS_URL", default="")
+SOCIAL_AUTH_OIDC_SCOPE = ["openid", "email", "profile", "groups"]
+SOCIAL_AUTH_OIDC_IGNORE_DEFAULT_SCOPE = True
+SOCIAL_AUTH_OIDC_GROUPS_KEY = "groups"
+SOCIAL_AUTH_OIDC_GROUPS_MISSING_AS_EMPTY = True
+SOCIAL_AUTH_OIDC_USE_PKCE = True
+SOCIAL_AUTH_TRAILING_SLASH = False
+SOCIAL_AUTH_REDIRECT_IS_HTTPS = not DEBUG
+SOCIAL_AUTH_SANITIZE_REDIRECTS = True
+SOCIAL_AUTH_LOGIN_REDIRECT_URL = "/admin/"
+SOCIAL_AUTH_NEW_USER_REDIRECT_URL = "/admin/"
+SOCIAL_AUTH_NEW_ASSOCIATION_REDIRECT_URL = "/admin/"
+SOCIAL_AUTH_LOGIN_ERROR_URL = "/"
+OIDC_ADMIN_GROUPS = [
+    group.strip()
+    for group in env.list("OIDC_ADMIN_GROUPS", default=["admins"])
+    if group.strip()
+]
+SOCIAL_AUTH_PIPELINE = (
+    "social_core.pipeline.social_auth.social_details",
+    "social_core.pipeline.social_auth.social_names",
+    "social_core.pipeline.social_auth.social_uid",
+    "social_core.pipeline.social_auth.auth_allowed",
+    "social_core.pipeline.social_auth.social_user",
+    "social_core.pipeline.social_auth.associate_by_email",
+    "social_core.pipeline.user.get_username",
+    "social_core.pipeline.user.create_user",
+    "social_core.pipeline.social_auth.associate_user",
+    "social_core.pipeline.social_auth.load_extra_data",
+    "social_core.pipeline.user.user_details",
+    "accounts.oidc.grant_admin",
+)
 
 MFA_SUPPORTED_TYPES = ["totp", "webauthn", "recovery_codes"]
 MFA_PASSKEY_LOGIN_ENABLED = True
@@ -77,6 +120,7 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.mfa",
+    "social_django",
     "django_tasks_db",
     "core",
     "accounts",
@@ -100,6 +144,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
+    "social_django.middleware.SocialAuthExceptionMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"

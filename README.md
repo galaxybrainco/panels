@@ -45,6 +45,27 @@ uv run python manage.py db_worker
 The default `.env.example` uses the console email backend and local media
 storage, so no external services are required for local development.
 
+## Staff OIDC login
+
+Staff can sign in through an OpenID Connect provider (Pocket ID by default) at
+`/login/oidc`; `/admin/login/` redirects there when OIDC is configured. Register
+the redirect URI `<instance-url>/complete/oidc` with the provider. OIDC accounts
+whose `groups` claim intersects `OIDC_ADMIN_GROUPS` are promoted to staff and
+superusers.
+
+Configure with these environment variables (see `.env.example`):
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `OIDC_ENDPOINT` | `https://auth.galaxybrain.co` | Issuer/base URL for discovery |
+| `OIDC_CLIENT_ID` | empty | OIDC client ID |
+| `OIDC_CLIENT_SECRET` | empty | OIDC client secret |
+| `OIDC_AUTHORIZATION_URL` | empty | Override discovery authorization endpoint |
+| `OIDC_TOKEN_URL` | empty | Override discovery token endpoint |
+| `OIDC_USERINFO_URL` | empty | Override discovery userinfo endpoint |
+| `OIDC_JWKS_URL` | empty | Override discovery JWKS endpoint |
+| `OIDC_ADMIN_GROUPS` | `admins` | Comma-separated groups granted staff access |
+
 ## Tests and lint
 
 ```bash
