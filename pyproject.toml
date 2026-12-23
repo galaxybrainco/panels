@@ -21,6 +21,7 @@ dependencies = [
     "psycopg[binary]==3.3.6",
     "pyld==3.3.0",
     "requests==2.34.2",
+    "social-auth-app-django>=8.3.0",
     "stripe>=16.0.0",
     "whitenoise>=6.12.0",
 ]
