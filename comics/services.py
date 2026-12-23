@@ -35,6 +35,15 @@ UPDATE_FIELDS = {
     "federation",
 }
 
+COMIC_UPDATE_FIELDS = {
+    "title",
+    "description",
+    "content_rating",
+    "default_audience",
+    "default_federation",
+    "tags",
+}
+
 
 def _validate_choice(value, choices, field):
     if value not in choices.values:
@@ -84,6 +93,45 @@ def create_comic(
     return comic
 
 
+@transaction.atomic
+def update_comic(user, comic, **fields):
+    if not permissions.can_manage_comic(user, comic):
+        raise PermissionDenied("You cannot change this comic's settings.")
+    unknown = set(fields) - COMIC_UPDATE_FIELDS
+    if unknown:
+        raise TypeError(f"Unsupported comic fields: {sorted(unknown)}")
+    tags = fields.pop("tags", None)
+
+    if "title" in fields:
+        fields["title"] = (fields["title"] or "").strip()
+        if not fields["title"]:
+            raise ValidationError({"title": "A title is required."})
+    if "description" in fields:
+        fields["description"] = fields["description"] or ""
+    if "content_rating" in fields:
+        _validate_choice(fields["content_rating"], ContentRating, "content_rating")
+    if "default_audience" in fields:
+        _validate_choice(fields["default_audience"], Audience, "default_audience")
+    if "default_federation" in fields:
+        _validate_choice(
+            fields["default_federation"], FederationMode, "default_federation"
+        )
+
+    locked = Comic.objects.select_for_update().select_related("actor").get(pk=comic.pk)
+    for name, value in fields.items():
+        setattr(locked, name, value)
+    if fields:
+        locked.save(update_fields=[*fields.keys(), "updated_at"])
+    if "title" in fields or "description" in fields:
+        actor = locked.actor
+        actor.name = locked.title
+        actor.summary = locked.description
+        actor.save(update_fields=["name", "summary", "updated_at"])
+    if tags is not None:
+        locked.set_tags(tags)
+    return locked
+
+
 def _next_position(queryset):
     current = queryset.aggregate(Max("position"))["position__max"]
     return (current or 0) + 1
@@ -93,6 +141,9 @@ def _next_position(queryset):
 def create_series(user, comic, title, *, slug=None, description="", position=None):
     if not permissions.can_edit(user, comic):
         raise PermissionDenied("You cannot manage this comic's series.")
+    title = (title or "").strip()
+    if not title:
+        raise ValidationError({"title": "A title is required."})
     comic = Comic.objects.select_for_update().get(pk=comic.pk)
     series_slug = slug or slugify(title)
     if not series_slug:
@@ -108,6 +159,20 @@ def create_series(user, comic, title, *, slug=None, description="", position=Non
     )
     series.save()
     return series
+
+
+@transaction.atomic
+def update_series(user, series, *, title, description=""):
+    if not permissions.can_edit(user, series.comic):
+        raise PermissionDenied("You cannot manage this comic's series.")
+    title = (title or "").strip()
+    if not title:
+        raise ValidationError({"title": "A title is required."})
+    locked = Series.objects.select_for_update().get(pk=series.pk)
+    locked.title = title
+    locked.description = description or ""
+    locked.save(update_fields=["title", "description", "updated_at"])
+    return locked
 
 
 @transaction.atomic

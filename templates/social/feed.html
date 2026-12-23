@@ -2,9 +2,12 @@
 {% block title %}Your feed{% endblock %}
 {% block content %}
   <section class="feed">
-    <h1>Your feed</h1>
+    <header class="discover-hero">
+      <p class="eyebrow">Following</p>
+      <h1>Your feed</h1>
+    </header>
     {% if notifications %}
-      <section class="feed-notifications">
+      <section class="feed-notifications card">
         <h2>Recent notifications</h2>
         <ul>
           {% for notification in notifications %}
@@ -16,7 +19,7 @@
         <p><a href="{% url 'notifications' %}">All notifications</a></p>
       </section>
     {% endif %}
-    <section class="feed-pages">
+    <section class="feed-pages card">
       <h2>New pages from comics you follow</h2>
       <ul>
         {% for page in page_obj %}
@@ -28,10 +31,10 @@
             </a>
           </li>
         {% empty %}
-          <li>Follow a comic to see new pages here.</li>
+          <li class="empty-state">Follow a comic to see new pages here.</li>
         {% endfor %}
       </ul>
-      <nav class="pagination">
+      <nav class="pagination" aria-label="Pagination">
         {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Newer</a>{% endif %}
         <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
         {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Older</a>{% endif %}

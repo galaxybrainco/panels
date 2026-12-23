@@ -1,0 +1,30 @@
+{% extends "comics/base.html" %}
+
+{% block title %}New page · {{ series.title }} · Panels{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'studio-home' %}">Creator studio</a> / <a href="{% url 'studio-comic' comic.slug %}">{{ comic.title }}</a> / <a href="{% url 'studio-series-pages' comic.slug series.slug %}">{{ series.title }}</a> / New page
+  </nav>
+
+  <header class="studio-head">
+    <div>
+      <p class="eyebrow">{{ series.title }}</p>
+      <h1>New page</h1>
+      <p class="lede">Pages start as drafts. After saving, add images before publishing or scheduling.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% include "studio/_fields.html" with form=form %}
+      <div class="row">
+        <button class="btn btn-primary" type="submit">Create draft</button>
+        <a class="btn btn-secondary" href="{% url 'studio-series-pages' comic.slug series.slug %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

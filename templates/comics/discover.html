@@ -2,10 +2,16 @@
 {% block title %}Discover{% endblock %}
 {% block content %}
   <section class="discover">
-    <h1>Discover</h1>
-    <form method="get" class="discover-search">
-      <input type="search" name="q" value="{{ q }}" placeholder="Search comics, tags, creators">
-      <select name="rating">
+    <header class="discover-hero">
+      <p class="eyebrow">Panels</p>
+      <h1>Discover</h1>
+      <p class="lede">Find comics to follow, read, and share — from creators on Panels and across the fediverse.</p>
+    </header>
+    <form method="get" class="discover-search" role="search">
+      <label class="visually-hidden" for="discover-q">Search comics, tags, creators</label>
+      <input id="discover-q" type="search" name="q" value="{{ q }}" placeholder="Search comics, tags, creators">
+      <label class="visually-hidden" for="discover-rating">Content rating</label>
+      <select id="discover-rating" name="rating">
         <option value="all"{% if rating == "all" %} selected{% endif %}>All ratings</option>
         {% for value, label in ratings %}
           <option value="{{ value }}"{% if rating == value %} selected{% endif %}>{{ label }}</option>
@@ -19,24 +25,38 @@
     <ul class="discover-list">
       {% for card in page_obj %}
         <li>
-          <a href="{% url 'comic-home' card.comic.slug %}">
-            {% if card.cover %}<img src="{{ card.cover }}" alt="" loading="lazy">{% endif %}
-            {% if card.comic.featured %}<span class="featured">Featured</span>{% endif %}
-            <strong>{{ card.comic.title }}</strong>
-          </a>
-          <small>{{ card.comic.get_content_rating_display }} · @{{ card.comic.actor.handle }}</small>
-          {% if card.comic.description %}<p>{{ card.comic.description|truncatechars:140 }}</p>{% endif %}
-          {% if card.tags %}
-            <p class="tags">
-              {% for tag in card.tags %}<a href="?tag={{ tag.slug|urlencode }}">{{ tag.name }}</a>{% endfor %}
-            </p>
-          {% endif %}
+          <article class="comic-card card">
+            <a class="comic-card-cover{% if not card.cover %} comic-card-cover-fallback{% endif %}" href="{% url 'comic-home' card.comic.slug %}">
+              {% if card.cover %}
+                <img src="{{ card.cover }}" alt="" loading="lazy">
+              {% else %}
+                <span aria-hidden="true">{{ card.comic.title|slice:":1" }}</span>
+              {% endif %}
+              {% if card.comic.featured %}<span class="featured badge">Featured</span>{% endif %}
+            </a>
+            <div class="comic-card-body">
+              <p class="comic-card-meta">
+                <span class="badge">{{ card.comic.get_content_rating_display }}</span>
+                <span class="muted">@{{ card.comic.actor.handle }}</span>
+              </p>
+              <h2><a href="{% url 'comic-home' card.comic.slug %}">{{ card.comic.title }}</a></h2>
+              {% if card.comic.description %}<p class="comic-card-description">{{ card.comic.description|truncatechars:140 }}</p>{% endif %}
+              {% if card.tags %}
+                <p class="tags">
+                  {% for tag in card.tags %}<a href="?tag={{ tag.slug|urlencode }}">{{ tag.name }}</a>{% endfor %}
+                </p>
+              {% endif %}
+            </div>
+          </article>
         </li>
       {% empty %}
-        <li>No comics found.</li>
+        <li class="empty-state">
+          <h2>No comics found</h2>
+          <p class="muted">Try a different search or rating filter.</p>
+        </li>
       {% endfor %}
     </ul>
-    <nav class="pagination">
+    <nav class="pagination" aria-label="Pagination">
       {% if page_obj.has_previous %}<a href="?q={{ q|urlencode }}&rating={{ rating }}&tag={{ tag|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
       <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
       {% if page_obj.has_next %}<a href="?q={{ q|urlencode }}&rating={{ rating }}&tag={{ tag|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}

@@ -9,7 +9,7 @@ from django.db.models import Max
 from PIL import Image, UnidentifiedImageError
 
 from comics import permissions
-from comics.models import Comic, Page
+from comics.models import Comic, Page, PageStatus
 from media.models import Media
 from media.quota import ensure_within_quota
 
@@ -64,10 +64,22 @@ def _sha256(uploaded_file):
     return digest.hexdigest()
 
 
+def _require_media_edit_permission(user, page):
+    comic = page.series.comic
+    if not permissions.can_author(user, comic):
+        raise PermissionDenied("You cannot change media for this comic.")
+    current_status = (
+        Page.objects.filter(pk=page.pk).values_list("status", flat=True).first()
+    )
+    if current_status == PageStatus.PUBLISHED and not permissions.can_publish(
+        user, comic
+    ):
+        raise PermissionDenied("You cannot change media on a published page.")
+
+
 @transaction.atomic
 def add_media(user, page, uploaded_file, *, alt_text=""):
-    if not permissions.can_author(user, page.series.comic):
-        raise PermissionDenied("You cannot add media to this comic.")
+    _require_media_edit_permission(user, page)
     width, height, image_format = _validate_upload(uploaded_file)
     digest = _sha256(uploaded_file)
     comic = page.series.comic
@@ -97,9 +109,16 @@ def add_media(user, page, uploaded_file, *, alt_text=""):
 
 
 @transaction.atomic
+def update_media_alt_text(user, media, alt_text):
+    _require_media_edit_permission(user, media.page)
+    media.alt_text = alt_text
+    media.save(update_fields=["alt_text", "updated_at"])
+    return media
+
+
+@transaction.atomic
 def remove_media(user, media):
-    if not permissions.can_author(user, media.page.series.comic):
-        raise PermissionDenied("You cannot remove media from this comic.")
+    _require_media_edit_permission(user, media.page)
     Page.objects.select_for_update().get(pk=media.page_id)
     names = [media.original.name]
     media.delete()
