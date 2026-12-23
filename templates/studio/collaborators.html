@@ -1,0 +1,71 @@
+{% extends "comics/base.html" %}
+
+{% block title %}Collaborators · {{ comic.title }} · Panels{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'studio-home' %}">Creator studio</a> / <a href="{% url 'studio-comic' comic.slug %}">{{ comic.title }}</a> / Collaborators
+  </nav>
+
+  <header class="studio-head">
+    <div>
+      <p class="eyebrow">Owner settings</p>
+      <h1>Collaborators</h1>
+      <p class="lede">Invite people you trust to help make this comic.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Invite a collaborator</h2>
+    <form method="post" action="{% url 'studio-collaborator-invite' comic.slug %}" class="form">
+      {% csrf_token %}
+      {% include "studio/_fields.html" with form=invite_form %}
+      <button class="btn btn-primary" type="submit">Invite</button>
+    </form>
+  </section>
+
+  <section class="stack">
+    <h2>Current collaborators</h2>
+    {% for row in role_rows %}
+    <article class="card">
+      <div class="cluster">
+        <div>
+          <h3>{{ row.membership.user.email }}</h3>
+          <p><span class="badge badge-role">{{ row.role_label }}</span></p>
+          {% if row.is_owner %}<p class="muted">Full control of this comic.</p>{% endif %}
+        </div>
+        {% if not row.is_owner %}
+        <div class="row">
+          <form method="post" action="{% url 'studio-collaborator-role' comic.slug row.membership.user.id %}" class="cluster">
+            {% csrf_token %}
+            <label class="visually-hidden" for="role-{{ row.membership.id }}">Role for {{ row.membership.user.email }}</label>
+            <select name="role" id="role-{{ row.membership.id }}">
+              {% for value, label in assignable_roles %}
+              <option value="{{ value }}"{% if value == row.membership.role %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-secondary btn-small" type="submit">Update role</button>
+          </form>
+          <form method="post" action="{% url 'studio-collaborator-remove' comic.slug row.membership.user.id %}">
+            {% csrf_token %}
+            <button class="btn btn-danger btn-small" type="submit">Remove</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>Roles</h2>
+    <ul>
+      <li><strong>Owner</strong> — full control: comic settings, tags, collaborators, and plan.</li>
+      <li><strong>Editor</strong> — create and edit series, pages, publishing, and scheduling.</li>
+      <li><strong>Contributor</strong> — create and edit drafts only.</li>
+      <li><strong>Moderator</strong> — reply moderation on this comic.</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

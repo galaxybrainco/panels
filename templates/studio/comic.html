@@ -1,0 +1,89 @@
+{% extends "comics/base.html" %}
+
+{% block title %}{{ comic.title }} · Creator studio · Panels{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'studio-home' %}">Creator studio</a> / {{ comic.title }}
+  </nav>
+
+  <header class="studio-head">
+    <div>
+      <p class="eyebrow">{{ role_label }}</p>
+      <h1>{{ comic.title }}</h1>
+      <p class="muted">@{{ comic.actor.handle }} · {{ comic.get_content_rating_display }}</p>
+    </div>
+    <div class="row">
+      <a class="btn btn-secondary btn-small" href="{% url 'comic-home' comic.slug %}">View comic</a>
+      {% if show_editor or show_moderation %}
+      <a class="btn btn-secondary btn-small" href="{% url 'comic-dashboard' comic.slug %}">Dashboard</a>
+      {% endif %}
+      {% if show_owner %}
+      <a class="btn btn-secondary btn-small" href="{% url 'studio-comic-settings' comic.slug %}">Settings</a>
+      <a class="btn btn-secondary btn-small" href="{% url 'studio-collaborators' comic.slug %}">Collaborators</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if uploads_blocked %}
+  <p class="notice notice-warning" role="status">New uploads are paused while this comic's plan is frozen or archived. Editing pages, removing images, updating alt text, publishing, and scheduling still work.</p>
+  {% endif %}
+
+  <section class="card">
+    <div class="cluster">
+      <div>
+        <h2>Storage</h2>
+        <p class="muted">{{ used_bytes|filesizeformat }} used of {{ quota_bytes|filesizeformat }}</p>
+      </div>
+    </div>
+    <div class="quota-meter" role="img" aria-label="{{ used_bytes|filesizeformat }} used of {{ quota_bytes|filesizeformat }}">
+      <span style="width: {{ quota_percent }}%"></span>
+    </div>
+  </section>
+
+  <section class="stack">
+    <div class="cluster">
+      <h2>Series</h2>
+      {% if show_editor %}
+      <a class="btn btn-primary btn-small" href="{% url 'studio-series-create' comic.slug %}">New series</a>
+      {% endif %}
+    </div>
+
+    {% if series_list %}
+    <div class="series-list">
+      {% for series in series_list %}
+      <article class="card">
+        <div class="cluster">
+          <div>
+            <h3>{{ series.title }}</h3>
+            <p class="muted">/{{ series.slug }} · {{ series.page_count }} pages · {{ series.published_count }} published</p>
+            {% if series.description %}<p>{{ series.description }}</p>{% endif %}
+          </div>
+          <div class="row">
+            <a class="btn btn-secondary btn-small" href="{% url 'studio-series-pages' comic.slug series.slug %}">Pages</a>
+            {% if can_author %}
+            <a class="btn btn-primary btn-small" href="{% url 'studio-page-create' comic.slug series.slug %}">Add page</a>
+            {% endif %}
+            {% if show_editor %}
+            <a class="btn btn-secondary btn-small" href="{% url 'studio-series-edit' comic.slug series.slug %}">Edit series</a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>No series yet</h3>
+      {% if show_editor %}
+      <p class="muted">Create a series to start adding pages.</p>
+      <a class="btn btn-primary" href="{% url 'studio-series-create' comic.slug %}">New series</a>
+      {% else %}
+      <p class="muted">An owner or editor needs to create a series before pages can be added.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

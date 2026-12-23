@@ -129,6 +129,7 @@ def comic_home(request, slug):
             "latest_url": latest_url,
             "show_dashboard": permissions.can_edit(request.user, comic)
             or permissions.can_moderate(request.user, comic),
+            "show_studio": permissions.can_contribute(request.user, comic),
             "websub_hub": settings.WEBSUB_HUB_URL,
         },
     )

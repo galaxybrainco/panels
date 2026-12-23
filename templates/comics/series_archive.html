@@ -2,9 +2,17 @@
 {% block title %}{{ comic.title }} — {{ series.title }}{% endblock %}
 {% block content %}
   <article class="archive">
-    <p><a href="{% url 'comic-home' comic.slug %}">{{ comic.title }}</a></p>
-    <h1>{{ series.title }}</h1>
-    {% if resume_url %}<p class="resume"><a href="{{ resume_url }}">Continue reading: {{ resume_label }}</a></p>{% endif %}
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{% url 'comic-home' comic.slug %}">{{ comic.title }}</a>
+    </nav>
+    <header class="comic-masthead">
+      <div>
+        <p class="eyebrow">Series</p>
+        <h1>{{ series.title }}</h1>
+        {% if series.description %}<p class="lede">{{ series.description }}</p>{% endif %}
+      </div>
+      {% if resume_url %}<p class="resume"><a class="btn btn-primary" href="{{ resume_url }}">Continue reading: {{ resume_label }}</a></p>{% endif %}
+    </header>
     <form method="get" class="month-jump">
       <label for="month">Jump to month</label>
       <input id="month" type="month" name="month" value="{{ month }}">
@@ -20,10 +28,12 @@
           </a>
         </li>
       {% empty %}
-        <li>No published pages.</li>
+        <li class="empty-state">
+          <h2>No published pages.</h2>
+        </li>
       {% endfor %}
     </ul>
-    <nav class="pagination">
+    <nav class="pagination" aria-label="Pagination">
       {% if page_obj.has_previous %}
         <a href="?month={{ month }}&page={{ page_obj.previous_page_number }}">Older</a>
       {% endif %}

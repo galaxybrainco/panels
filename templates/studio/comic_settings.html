@@ -1,0 +1,31 @@
+{% extends "comics/base.html" %}
+
+{% block title %}Comic settings · {{ comic.title }} · Panels{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'studio-home' %}">Creator studio</a> / <a href="{% url 'studio-comic' comic.slug %}">{{ comic.title }}</a> / Settings
+  </nav>
+
+  <header class="studio-head">
+    <div>
+      <p class="eyebrow">Owner settings</p>
+      <h1>Comic settings</h1>
+      <p class="lede">Update how your comic appears on Panels and in the fediverse.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <p class="muted">Comic handle: <strong>@{{ comic.actor.handle }}</strong>. Handles and URLs are permanent so links and fediverse follows keep working.</p>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% include "studio/_fields.html" with form=form %}
+      <div class="row">
+        <button class="btn btn-primary" type="submit">Save settings</button>
+        <a class="btn btn-secondary" href="{% url 'studio-comic' comic.slug %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

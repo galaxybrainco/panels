@@ -1,10 +1,112 @@
 from django.urls import path
 
-from comics import dashboard_views, discovery_views, reader_views, views
+from comics import (
+    dashboard_views,
+    discovery_views,
+    reader_views,
+    studio_views,
+    views,
+)
 
 urlpatterns = [
     path("pages/<uuid:page_id>", views.page_detail, name="page-detail"),
     path("discover", discovery_views.discover, name="discover"),
+    path("studio/", studio_views.studio_home, name="studio-home"),
+    path(
+        "studio/comics/new/",
+        studio_views.comic_create,
+        name="studio-comic-create",
+    ),
+    path(
+        "studio/comics/<slug:slug>/settings/",
+        studio_views.comic_settings,
+        name="studio-comic-settings",
+    ),
+    path(
+        "studio/comics/<slug:slug>/series/new/",
+        studio_views.series_create,
+        name="studio-series-create",
+    ),
+    path(
+        "studio/comics/<slug:slug>/series/<slug:series_slug>/edit/",
+        studio_views.series_edit,
+        name="studio-series-edit",
+    ),
+    path(
+        "studio/comics/<slug:slug>/series/<slug:series_slug>/pages/new/",
+        studio_views.page_create,
+        name="studio-page-create",
+    ),
+    path(
+        "studio/comics/<slug:slug>/series/<slug:series_slug>/",
+        studio_views.series_pages,
+        name="studio-series-pages",
+    ),
+    path(
+        "studio/comics/<slug:slug>/pages/<uuid:page_id>/media/<uuid:media_id>/alt/",
+        studio_views.media_alt,
+        name="studio-media-alt",
+    ),
+    path(
+        "studio/comics/<slug:slug>/pages/<uuid:page_id>/media/<uuid:media_id>/remove/",
+        studio_views.media_remove,
+        name="studio-media-remove",
+    ),
+    path(
+        "studio/comics/<slug:slug>/pages/<uuid:page_id>/media/",
+        studio_views.media_upload,
+        name="studio-media-upload",
+    ),
+    path(
+        "studio/comics/<slug:slug>/pages/<uuid:page_id>/publish/",
+        studio_views.page_publish,
+        name="studio-page-publish",
+    ),
+    path(
+        "studio/comics/<slug:slug>/pages/<uuid:page_id>/unpublish/",
+        studio_views.page_unpublish,
+        name="studio-page-unpublish",
+    ),
+    path(
+        "studio/comics/<slug:slug>/pages/<uuid:page_id>/schedule/",
+        studio_views.page_schedule,
+        name="studio-page-schedule",
+    ),
+    path(
+        "studio/comics/<slug:slug>/pages/<uuid:page_id>/unschedule/",
+        studio_views.page_unschedule,
+        name="studio-page-unschedule",
+    ),
+    path(
+        "studio/comics/<slug:slug>/pages/<uuid:page_id>/",
+        studio_views.page_edit,
+        name="studio-page-edit",
+    ),
+    path(
+        "studio/comics/<slug:slug>/collaborators/invite/",
+        studio_views.collaborator_invite,
+        name="studio-collaborator-invite",
+    ),
+    path(
+        "studio/comics/<slug:slug>/collaborators/<uuid:user_id>/role/",
+        studio_views.collaborator_role,
+        name="studio-collaborator-role",
+    ),
+    path(
+        "studio/comics/<slug:slug>/collaborators/<uuid:user_id>/remove/",
+        studio_views.collaborator_remove,
+        name="studio-collaborator-remove",
+    ),
+    path(
+        "studio/comics/<slug:slug>/collaborators/",
+        studio_views.collaborators,
+        name="studio-collaborators",
+    ),
+    path(
+        "studio/comics/<slug:slug>/",
+        studio_views.comic_hub,
+        name="studio-comic",
+    ),
     path(
         "comics/<slug:slug>/dashboard",
         dashboard_views.dashboard,

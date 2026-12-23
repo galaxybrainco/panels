@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import IntegrityError, models, transaction
 from django.db.models import Q
 from django.utils.text import slugify
 
@@ -58,10 +58,24 @@ class Comic(UUIDModel):
 
     def set_tags(self, names):
         tags = []
-        for name in names:
-            tag, _ = Tag.objects.get_or_create(
-                name=name, defaults={"slug": slugify(name)}
-            )
+        seen_slugs = set()
+        for raw in names or ():
+            name = str(raw or "").strip()[:100]
+            if not name:
+                continue
+            slug = slugify(name)[:100]
+            if not slug or slug in seen_slugs:
+                continue
+            seen_slugs.add(slug)
+            tag = Tag.objects.filter(slug=slug).first()
+            if tag is None:
+                try:
+                    with transaction.atomic():
+                        tag = Tag.objects.create(name=name, slug=slug)
+                except IntegrityError:
+                    tag = Tag.objects.filter(slug=slug).first()
+                    if tag is None:
+                        raise
             tags.append(tag)
         self.tags.set(tags)
 

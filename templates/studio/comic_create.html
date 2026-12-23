@@ -1,0 +1,30 @@
+{% extends "comics/base.html" %}
+
+{% block title %}New comic · Panels{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'studio-home' %}">Creator studio</a> / New comic
+  </nav>
+
+  <header class="studio-head">
+    <div>
+      <p class="eyebrow">Creator studio</p>
+      <h1>New comic</h1>
+      <p class="lede">Create your comic's home on Panels and its fediverse identity. You can change the title and settings later.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% include "studio/_fields.html" with form=form %}
+      <div class="row">
+        <button class="btn btn-primary" type="submit">Create comic</button>
+        <a class="btn btn-secondary" href="{% url 'studio-home' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

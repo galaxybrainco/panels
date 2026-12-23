@@ -1,0 +1,55 @@
+{% extends "comics/base.html" %}
+
+{% block title %}Creator studio · Panels{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <header class="studio-head">
+    <div>
+      <p class="eyebrow">Creator studio</p>
+      <h1>Your comics</h1>
+      <p class="lede">Create comics, manage series and pages, and publish to the fediverse.</p>
+    </div>
+    {% if can_create %}
+    <a class="btn btn-primary" href="{% url 'studio-comic-create' %}">New comic</a>
+    {% endif %}
+  </header>
+
+  {% if not can_create %}
+  <p class="notice notice-warning" role="status">Your account cannot create new comics right now. Contact the site moderators if you think this is a mistake.</p>
+  {% endif %}
+
+  {% if rows %}
+  <div class="panel-grid">
+    {% for row in rows %}
+    <article class="card comic-card">
+      <div class="comic-card-body">
+        <p class="eyebrow"><span class="badge badge-role">{{ row.role_label }}</span></p>
+        <h2><a href="{% url 'studio-comic' row.comic.slug %}">{{ row.comic.title }}</a></h2>
+        <p class="muted">@{{ row.comic.actor.handle }}</p>
+        <p class="muted">{{ row.series_count }} series · {{ row.page_count }} pages · {{ row.published_count }} published</p>
+        <div class="row">
+          <a class="btn btn-primary btn-small" href="{% url 'studio-comic' row.comic.slug %}">Open studio</a>
+          {% if row.can_edit or row.can_moderate %}
+          <a class="btn btn-secondary btn-small" href="{% url 'comic-dashboard' row.comic.slug %}">Dashboard</a>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h2>No comics yet</h2>
+    <p class="muted">Your comics and collaborations will show up here.</p>
+    {% if can_create %}
+    <a class="btn btn-primary" href="{% url 'studio-comic-create' %}">Create your first comic</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if request.user.is_staff %}
+  <p><a class="btn btn-secondary btn-small" href="{% url 'admin:index' %}">Site admin</a></p>
+  {% endif %}
+</div>
+{% endblock %}

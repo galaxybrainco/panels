@@ -1,0 +1,29 @@
+{% extends "comics/base.html" %}
+
+{% block title %}{% if is_edit %}Edit series{% else %}New series{% endif %} · {{ comic.title }} · Panels{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'studio-home' %}">Creator studio</a> / <a href="{% url 'studio-comic' comic.slug %}">{{ comic.title }}</a> / {% if is_edit %}{{ series.title }}{% else %}New series{% endif %}
+  </nav>
+
+  <header class="studio-head">
+    <div>
+      <p class="eyebrow">Series</p>
+      <h1>{% if is_edit %}Edit series{% else %}New series{% endif %}</h1>
+    </div>
+  </header>
+
+  <section class="card">
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% include "studio/_fields.html" with form=form %}
+      <div class="row">
+        <button class="btn btn-primary" type="submit">{% if is_edit %}Save series{% else %}Create series{% endif %}</button>
+        <a class="btn btn-secondary" href="{% url 'studio-comic' comic.slug %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

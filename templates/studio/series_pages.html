@@ -1,0 +1,80 @@
+{% extends "comics/base.html" %}
+
+{% block title %}{{ series.title }} pages · {{ comic.title }} · Panels{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'studio-home' %}">Creator studio</a> / <a href="{% url 'studio-comic' comic.slug %}">{{ comic.title }}</a> / {{ series.title }}
+  </nav>
+
+  <header class="studio-head">
+    <div>
+      <p class="eyebrow">Pages</p>
+      <h1>{{ series.title }}</h1>
+      <p class="muted">{{ page_obj.paginator.count }} page{{ page_obj.paginator.count|pluralize }} · /{{ series.slug }}</p>
+    </div>
+    <div class="row">
+      <a class="btn btn-secondary btn-small" href="{% url 'studio-comic' comic.slug %}">Back to comic</a>
+      {% if can_author %}
+      <a class="btn btn-primary btn-small" href="{% url 'studio-page-create' comic.slug series.slug %}">Add page</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if page_obj.object_list %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Title</th>
+          <th scope="col">Status</th>
+          <th scope="col">Images</th>
+          <th scope="col">Updated</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for page in page_obj.object_list %}
+        <tr>
+          <td>{{ page.position }}</td>
+          <td>{{ page.title|default:"Untitled page" }}</td>
+          <td><span class="badge badge-{{ page.status_badge }}">{{ page.get_status_display }}</span>{% if page.scheduled_for %}<br><small class="muted">{{ page.scheduled_for }}</small>{% endif %}</td>
+          <td>{{ page.media_count }}</td>
+          <td>{{ page.updated_at|date:"Y-m-d H:i" }}</td>
+          <td>
+            {% if page.can_edit_page %}
+            <a class="btn btn-secondary btn-small" href="{% url 'studio-page-edit' comic.slug page.id %}">Edit</a>
+            {% else %}
+            <span class="muted">View only</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <nav class="pagination" aria-label="Pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}">Newer</a>
+    {% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}">Older</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="empty-state">
+    <h2>No pages yet</h2>
+    <p class="muted">{% if can_author %}Create the first draft page in this series.{% else %}This series does not have any pages yet.{% endif %}</p>
+    {% if can_author %}
+    <a class="btn btn-primary" href="{% url 'studio-page-create' comic.slug series.slug %}">Add page</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

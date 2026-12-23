@@ -14,10 +14,23 @@
 {% endblock %}
 {% block content %}
   <article class="comic-home">
-    <h1>{{ comic.title }}</h1>
-    {% if comic.description %}<p>{{ comic.description }}</p>{% endif %}
-    {% if latest_url %}<p><a class="button" href="{{ latest_url }}">Read latest</a></p>{% endif %}
-    {% if show_dashboard %}<p><a href="{% url 'comic-dashboard' comic.slug %}">Creator dashboard</a></p>{% endif %}
+    <header class="comic-masthead">
+      <div>
+        <p class="eyebrow">@{{ comic.actor.handle }}</p>
+        <h1>{{ comic.title }}</h1>
+        {% if comic.description %}<p class="lede">{{ comic.description }}</p>{% endif %}
+        <p class="comic-card-meta">
+          <span class="badge">{{ comic.get_content_rating_display }}</span>
+          {% for tag in comic.tags.all %}<a class="tag" href="{% url 'discover' %}?tag={{ tag.slug|urlencode }}">{{ tag.name }}</a>{% endfor %}
+        </p>
+      </div>
+      <div class="comic-masthead-actions">
+        {% if latest_url %}<a class="btn btn-primary" href="{{ latest_url }}">Read latest</a>{% endif %}
+        {% if show_dashboard %}<a class="btn btn-secondary" href="{% url 'comic-dashboard' comic.slug %}">Creator dashboard</a>{% endif %}
+        {% if show_studio %}<a class="btn btn-secondary" href="{% url 'studio-comic' comic.slug %}">Creator studio</a>{% endif %}
+      </div>
+    </header>
+    <h2>Series</h2>
     <ul class="series-list">
       {% for card in cards %}
         <li>
@@ -25,11 +38,13 @@
             {% if card.thumb %}<img src="{{ card.thumb }}" alt="" loading="lazy">{% endif %}
             <span>{{ card.series.title }}</span>
             <small>{{ card.count }} page{{ card.count|pluralize }}</small>
-            {% if card.resume_url %}<small class="resume"><a href="{{ card.resume_url }}">Continue: {{ card.resume_label }}</a></small>{% endif %}
           </a>
+          {% if card.resume_url %}<small class="resume"><a href="{{ card.resume_url }}">Continue: {{ card.resume_label }}</a></small>{% endif %}
         </li>
       {% empty %}
-        <li>No published series yet.</li>
+        <li class="empty-state">
+          <h2>No published series yet.</h2>
+        </li>
       {% endfor %}
     </ul>
   </article>

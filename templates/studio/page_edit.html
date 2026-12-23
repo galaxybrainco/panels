@@ -1,0 +1,136 @@
+{% extends "comics/base.html" %}
+
+{% block title %}{{ page.title|default:"Page" }} · Studio · Panels{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'studio-home' %}">Creator studio</a> / <a href="{% url 'studio-comic' comic.slug %}">{{ comic.title }}</a> / <a href="{% url 'studio-series-pages' comic.slug series.slug %}">{{ series.title }}</a> / Page {{ page.position }}
+  </nav>
+
+  <header class="studio-head">
+    <div>
+      <p class="eyebrow">Page {{ page.position }}</p>
+      <h1>{{ page.title|default:"Untitled page" }}</h1>
+      <p>
+        <span class="badge badge-{{ status_badge }}">{{ page.get_status_display }}</span>
+        {% if page.scheduled_for %}<span class="muted">Scheduled for {{ page.scheduled_for }}</span>{% endif %}
+      </p>
+    </div>
+    <div class="row">
+      {% if preview_url %}
+      <a class="btn btn-secondary btn-small" href="{{ preview_url }}">View on site</a>
+      {% endif %}
+      <a class="btn btn-secondary btn-small" href="{% url 'studio-series-pages' comic.slug series.slug %}">Back to pages</a>
+    </div>
+  </header>
+
+  {% if uploads_blocked %}
+  <p class="notice notice-warning" role="status">New uploads are paused while this comic's plan is frozen or archived. You can still edit this page, update alt text, remove images, publish, and schedule.</p>
+  {% endif %}
+
+  <div class="panel-grid">
+    <section class="card">
+      <h2>Page details</h2>
+      <form method="post" class="form" action="{% url 'studio-page-edit' comic.slug page.id %}">
+        {% csrf_token %}
+        {% include "studio/_fields.html" with form=form %}
+        <div class="row">
+          <button class="btn btn-primary" type="submit">Save page</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="stack">
+      <section class="card">
+        <h2>Publishing</h2>
+        {% if can_publish %}
+          {% if page.status == "draft" %}
+          <form method="post" action="{% url 'studio-page-publish' comic.slug page.id %}">
+            {% csrf_token %}
+            <button class="btn btn-primary" type="submit">Publish</button>
+          </form>
+          <form method="post" action="{% url 'studio-page-schedule' comic.slug page.id %}" class="form">
+            {% csrf_token %}
+            {% include "studio/_fields.html" with form=schedule_form %}
+            <button class="btn btn-secondary" type="submit">Schedule</button>
+          </form>
+          {% elif page.status == "scheduled" %}
+          <p>Scheduled for {{ page.scheduled_for }}.</p>
+          <div class="row">
+            <form method="post" action="{% url 'studio-page-publish' comic.slug page.id %}">
+              {% csrf_token %}
+              <button class="btn btn-primary btn-small" type="submit">Publish now</button>
+            </form>
+            <form method="post" action="{% url 'studio-page-unschedule' comic.slug page.id %}">
+              {% csrf_token %}
+              <button class="btn btn-secondary btn-small" type="submit">Unschedule</button>
+            </form>
+          </div>
+          {% elif page.status == "published" %}
+          <p>Published{% if page.published_at %} on {{ page.published_at|date:"Y-m-d H:i" }}{% endif %}.</p>
+          <form method="post" action="{% url 'studio-page-unpublish' comic.slug page.id %}">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Unpublish</button>
+          </form>
+          {% endif %}
+        {% else %}
+        <p class="muted">Only the comic owner and editors can publish or schedule pages. You can still create and edit drafts.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h2>Storage</h2>
+        <p class="muted">{{ used_bytes|filesizeformat }} used of {{ quota_bytes|filesizeformat }}</p>
+        <div class="quota-meter" role="img" aria-label="{{ used_bytes|filesizeformat }} used of {{ quota_bytes|filesizeformat }}">
+          <span style="width: {{ quota_percent }}%"></span>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card stack">
+    <h2>Images</h2>
+    {% if media_rows %}
+    <div class="stack">
+      {% for row in media_rows %}
+      <article class="card media-row" data-media-id="{{ row.media.id }}">
+        <img class="media-thumb" src="{{ row.thumb }}" alt="{{ row.alt_text }}" width="{{ row.media.width }}" height="{{ row.media.height }}">
+        <div class="stack">
+          <p class="muted">Image {{ row.media.position }} · {{ row.media.width }}×{{ row.media.height }} · {{ row.media.bytes|filesizeformat }}</p>
+          <form method="post" action="{% url 'studio-media-alt' comic.slug page.id row.media.id %}" class="form">
+            {% csrf_token %}
+            <div class="form-field">
+              <label class="form-label" for="alt-{{ row.media.id }}">Alt text</label>
+              <textarea name="alt_text" id="alt-{{ row.media.id }}" rows="2" maxlength="500" required>{{ row.alt_text }}</textarea>
+              <p class="form-help">Describe what happens in this image for readers using screen readers.</p>
+            </div>
+            <button class="btn btn-secondary btn-small" type="submit">Update alt text</button>
+          </form>
+          <form method="post" action="{% url 'studio-media-remove' comic.slug page.id row.media.id %}">
+            {% csrf_token %}
+            <button class="btn btn-danger btn-small" type="submit">Remove image</button>
+          </form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">No images yet.</p>
+    {% endif %}
+
+    {% if uploads_blocked %}
+    <p class="notice notice-warning" role="status">New uploads are paused while this comic's plan is frozen or archived. Removing images and updating alt text still work.</p>
+    {% else %}
+    <div class="stack">
+      <h3>Add an image</h3>
+      <form method="post" enctype="multipart/form-data" action="{% url 'studio-media-upload' comic.slug page.id %}" class="form">
+        {% csrf_token %}
+        {% include "studio/_fields.html" with form=upload_form %}
+        <button class="btn btn-primary" type="submit">Upload image</button>
+      </form>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

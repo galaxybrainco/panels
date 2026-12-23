@@ -1,9 +1,10 @@
 {% extends "comics/base.html" %}
 {% block title %}Members only — {{ comic.title }}{% endblock %}
 {% block content %}
-  <article class="gated">
+  <article class="gated card">
+    <p class="eyebrow">Members only</p>
     <h1>Members only</h1>
-    <p>This page is available to supporters of {{ comic.title }}.</p>
-    <p><a href="{{ comic_url }}">Back to {{ comic.title }}</a></p>
+    <p class="lede">This page is available to supporters of {{ comic.title }}.</p>
+    <p><a class="btn btn-secondary" href="{{ comic_url }}">Back to {{ comic.title }}</a></p>
   </article>
 {% endblock %}
